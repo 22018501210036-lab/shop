@@ -1,46 +1,88 @@
-# shop.yml - General Store Configuration
+name: ShopEase CI Pipeline
 
-shop_info:
-  name: "Sharma General Store"
-  owner: "Rajesh Sharma"
-  is_open: true
-  rating: 4.5
-  contact:
-    phone: "+91-9876543210"
-    email: "contact@sharmastore.in"
-  address:
-    street: "12 MG Road"
-    city: "Ahmedabad"
-    state: "Gujarat"
-    pincode: 380001
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
 
-timings:
-  weekdays: "09:00 AM - 09:00 PM"
-  sunday: "10:00 AM - 02:00 PM"
+permissions:
+  contents: read
 
-categories:
-  - "Groceries"
-  - "Dairy"
-  - "Snacks"
+concurrency:
+  group: shopease-ci-${{ github.ref }}
+  cancel-in-progress: true
 
-products:
-  - id: 101
-    name: "Basmati Rice (1kg)"
-    category: "Groceries"
-    price: 120.00
-    in_stock: true
-    tags: ["rice", "staples", "grains"]
+jobs:
+  test:
+    name: Test ShopEase Application
+    runs-on: ubuntu-latest
 
-  - id: 102
-    name: "Full Cream Milk (500ml)"
-    category: "Dairy"
-    price: 33.00
-    in_stock: true
-    tags: ["milk", "fresh"]
+    steps:
+      # Step 1: Download repository code
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-  - id: 103
-    name: "Whole Wheat Bread"
-    category: "Bakery"
-    price: 45.00
-    in_stock: false
-    tags: ["bread", "breakfast"]
+      # Step 2: Configure Python
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: "**/requirements*.txt"
+
+      # Step 3: Install dependencies
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+          if [ -f requirements-dev.txt ]; then pip install -r requirements-dev.txt; fi
+          pip install pytest
+
+      # Step 4: Verify Python version
+      - name: Verify Python environment
+        run: |
+          python --version
+          python -m pip --version
+
+      # Step 5: Run application tests
+      - name: Run tests
+        run: |
+          python -m pytest -v
+
+      # Step 6: Check Dockerfile
+      - name: Validate Dockerfile
+        run: |
+          if [ -s Dockerfile ]; then
+            echo "Dockerfile exists and is not empty."
+          else
+            echo "Error: Dockerfile is missing or empty!"
+            exit 1
+          fi
+
+      # Step 7: Generate workflow summary
+      - name: Create CI summary
+        if: always()
+        env:
+          REPOSITORY: ${{ github.repository }}
+          ACTOR: ${{ github.actor }}
+          EVENT: ${{ github.event_name }}
+          BRANCH: ${{ github.ref_name }}
+          COMMIT: ${{ github.sha }}
+          JOB_STATUS: ${{ job.status }}
+        run: |
+          {
+            echo "## ShopEase CI Pipeline"
+            echo ""
+            echo "| Property | Value |"
+            echo "|---|---|"
+            echo "| Repository | $REPOSITORY |"
+            echo "| Trigger | $EVENT |"
+            echo "| Branch | $BRANCH |"
+            echo "| Commit | $COMMIT |"
+            echo "| Started by | $ACTOR |"
+            echo "| Job status | $JOB_STATUS |"
+          } >> "$GITHUB_STEP_SUMMARY"
