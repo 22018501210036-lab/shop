@@ -1,0 +1,46 @@
+# shop.yml - General Store Configuration
+
+shop_info:
+  name: "Sharma General Store"
+  owner: "Rajesh Sharma"
+  is_open: true
+  rating: 4.5
+  contact:
+    phone: "+91-9876543210"
+    email: "contact@sharmastore.in"
+  address:
+    street: "12 MG Road"
+    city: "Ahmedabad"
+    state: "Gujarat"
+    pincode: 380001
+
+timings:
+  weekdays: "09:00 AM - 09:00 PM"
+  sunday: "10:00 AM - 02:00 PM"
+
+categories:
+  - "Groceries"
+  - "Dairy"
+  - "Snacks"
+
+products:
+  - id: 101
+    name: "Basmati Rice (1kg)"
+    category: "Groceries"
+    price: 120.00
+    in_stock: true
+    tags: ["rice", "staples", "grains"]
+
+  - id: 102
+    name: "Full Cream Milk (500ml)"
+    category: "Dairy"
+    price: 33.00
+    in_stock: true
+    tags: ["milk", "fresh"]
+
+  - id: 103
+    name: "Whole Wheat Bread"
+    category: "Bakery"
+    price: 45.00
+    in_stock: false
+    tags: ["bread", "breakfast"]
