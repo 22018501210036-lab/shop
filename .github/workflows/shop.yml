@@ -22,11 +22,9 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      # Step 1: Download repository code
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      # Step 2: Configure Python
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -34,7 +32,6 @@ jobs:
           cache: pip
           cache-dependency-path: "**/requirements*.txt"
 
-      # Step 3: Install dependencies
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
@@ -42,18 +39,10 @@ jobs:
           if [ -f requirements-dev.txt ]; then pip install -r requirements-dev.txt; fi
           pip install pytest
 
-      # Step 4: Verify Python version
-      - name: Verify Python environment
-        run: |
-          python --version
-          python -m pip --version
-
-      # Step 5: Run application tests
       - name: Run tests
         run: |
           python -m pytest -v
 
-      # Step 6: Check Dockerfile
       - name: Validate Dockerfile
         run: |
           if [ -s Dockerfile ]; then
@@ -63,7 +52,6 @@ jobs:
             exit 1
           fi
 
-      # Step 7: Generate workflow summary
       - name: Create CI summary
         if: always()
         env:
